@@ -10,6 +10,7 @@
 
 namespace Sabau360\SDK\Auth;
 
+use Firebase\JWT\JWK;
 use RuntimeException;
 
 
@@ -56,6 +57,8 @@ class JWKS
 
         $url = "{$this->host}/.well-known/jwks.json";
 
+        // dd($url);
+
         $data = file_get_contents($url);
         $data = json_decode($data, true);
 
@@ -65,15 +68,56 @@ class JWKS
 
         }
 
-        foreach ($data as $key => $value) {
+        $this->normalizeKeysSet($data); 
+        return JWK::parseKeySet($data);
 
-            self::$keys[] = "{$value['crv']}:{$value['x']}";
-        }
 
-        return self::$keys;
+
+        // foreach ($data as $key => $value) {
+            
+        //     if (isset($value['crv']) && isset($value['x'])) {
+
+        //         self::$keys[] = "{$value['crv']}:{$value['x']}";
+
+        //     }
+
+        //     if (isset($value['kty']) && $value['kty'] === 'RSA' && isset($value['n']) && isset($value['e'])) {
+        //         self::$keys[] = "rsa:{$value['e']}:{$value['n']}";
+        //     }
+            
+        // }
+
+        // return self::$keys;
 
     }
 
+
+    /**
+     * 
+     * @param array $data
+     * @return array
+     */
+    private function normalizeKeysSet(array & $data): array
+    {
+
+        if (!isset($data['keys'])) {
+
+            $data['keys'] = $data;
+        }      
+
+        foreach ($data['keys'] as & $key) {
+            
+            if (!isset($key['alg']) && (isset($key['crv']) && isset($key['x']) && $key['crv'] == 'Ed25519')) {
+
+                $key['alg'] = 'EdDSA';
+
+            }
+
+        }
+
+        return $data;
+
+    }
 
 
 }

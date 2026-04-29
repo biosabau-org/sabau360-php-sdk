@@ -64,32 +64,35 @@ class JWT
         // dd($token);
 
         $keys = $this->getPublicKeys();
-
         // dd($keys);
 
-        foreach ($keys as $key) {
-
-            $key = explode(":", $key, 2);
-            $algorithm = $key[0];
-            $key = $key[1];
-
-            /**
-             * base64url -> binary
-             */
-            $key = strtr($key, '-_', '+/');
-            $key = base64_decode($key, true);
-
-            try {
-                $result = FirebaseJWT::decode($token, new Key($key, 'EdDSA'));
-            } catch (SignatureInvalidException $th) {
-
-                continue;
-            }
-
-        }
+        $result = FirebaseJWT::decode($token, $keys);
 
         
-        if (!isset($result)) {
+
+        // foreach ($keys as $key) {
+
+        //     $key = explode(":", $key, 2);
+        //     $algorithm = $key[0];
+        //     $key = $key[1];
+
+        //     /**
+        //      * base64url -> binary
+        //      */
+        //     $key = strtr($key, '-_', '+/');
+        //     $key = base64_decode($key, true);
+
+        //     try {
+        //         $result = FirebaseJWT::decode($token, new Key($key, 'EdDSA'));
+        //     } catch (SignatureInvalidException $th) {
+
+        //         continue;
+        //     }
+
+        // }
+
+        
+        if (!isset($result) || !$result) {
 
             throw new \RuntimeException("Invalid token response");
         }
