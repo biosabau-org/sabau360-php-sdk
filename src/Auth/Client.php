@@ -46,7 +46,7 @@ class Client
             throw new \InvalidArgumentException('Redirect URI is required to generate authorization URI.');
         }
 
-        $result = "https://auth.sabau360.net";
+        $result = AuthUrl::resolve();
 
         $query = [];
         $query['redirect_uri'] = $this->redirect_uri;
