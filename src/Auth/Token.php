@@ -110,7 +110,7 @@ class Token
      */
     protected function fetchToken(): array
     {
-        $url = 'https://auth.sabau360.net/api/token';
+        $url = rtrim((string) (getenv('SABAU360_AUTH_URL') ?: 'https://auth.sabau360.net'), '/') . '/api/token';
         $data = [
             'grant_type' => $this->grant_type,
             'code' => $this->code,

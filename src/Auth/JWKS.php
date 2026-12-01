@@ -36,6 +36,11 @@ class JWKS
      */
     public function __construct(string $host = 'https://auth.sabau360.net/')
     {
+        if ($host === 'https://auth.sabau360.net/') {
+            // Default host: SABAU360_AUTH_URL (if set and not empty) takes precedence.
+            $host = getenv('SABAU360_AUTH_URL') ?: $host;
+        }
+
         $this->host = trim(rtrim($host, "/"));
     }
 
